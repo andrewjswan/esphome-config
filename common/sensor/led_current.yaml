@@ -3,34 +3,14 @@ name: Current
 icon: mdi:current-ac
 id: current
 lambda: |-
-  const float led = 20.0 / 255.0; // 20мА per Led
   #ifdef USE_ESP32
-  float current = 80.0; // NodeMCU Esp 32 - 80mA
+    constexpr float current = 80.0f;  // ESP32 idle current in mA
   #else
-  float current = 60.0; // Wemos Esp 8266 - 60mA
+    constexpr float current = 60.0f;  // ESP8266 idle current in mA
   #endif
 
-  for (int i = 0; i < ${num_leds}; i++)
-  {
-    auto c = ((light::AddressableLight *) id(neopixel_led)->get_output())->get(i);
-    current += c.get_red() * led;
-    current += c.get_green() * led;
-    current += c.get_blue() * led;
-    /*
-    current += c.get_red() * mA / 255;
-    current += c.get_green() * mA / 255;
-    current += c.get_blue() * mA / 255;
-    current += c.get_white() * mA / 255;
-    */
-  }
-
-  current = current * id(neopixel_led).remote_values.get_brightness() / 1000; // A - 1000mA
-  if (id(power_supply).state > 0.0 && current > id(power_supply).state)
-  {
-    current = id(power_supply).state;
-  }
-
-  return current;
+  // Add already limited strip current and convert mA to A
+  return (current + id(neopixel_led).get_estimated_current_ma()) / 1000.0f;
 unit_of_measurement: A
 device_class: current
 state_class: measurement
