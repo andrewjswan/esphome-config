@@ -1,9 +1,12 @@
-﻿substitutions:
+substitutions:
   energy_method: left
-
-logger:
-  logs:
-    sensor: WARN
+  # Default power estimation constants for WS2812B
+  led_ma_red: "16.0"
+  led_ma_green: "11.0"
+  led_ma_blue: "15.0"
+  led_idle_ma: "0.5"
+  # Default PSU current limit in mA (2A)
+  led_max_current_ma: "2000.0"
 
 web_server:
   version: 3
@@ -12,9 +15,14 @@ web_server:
       name: "Power"
       sorting_weight: 5
 
-number:
-  # Power Supply
-  - !include ../common/number/power_supply.yaml
+light:
+  - !extend neopixel_led
+    power_estimation:
+      ma_per_led_red: ${led_ma_red}
+      ma_per_led_green: ${led_ma_green}
+      ma_per_led_blue: ${led_ma_blue}
+      idle_ma_per_led: ${led_idle_ma}
+      max_current_ma: ${led_max_current_ma}
 
 sensor:
   # Current
