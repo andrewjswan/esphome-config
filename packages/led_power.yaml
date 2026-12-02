@@ -16,7 +16,7 @@ web_server:
       sorting_weight: 5
 
 light:
-  - !extend neopixel_led
+  - id: !extend neopixel_led
     power_estimation:
       ma_per_led_red: ${led_ma_red}
       ma_per_led_green: ${led_ma_green}
