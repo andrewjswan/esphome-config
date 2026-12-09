@@ -1,0 +1,37 @@
+esp32_ble_tracker:
+  id: ble_tracker
+  scan_parameters:
+    active: true
+    interval: 320ms
+    window: 90ms
+    continuous: true
+
+bluetooth_proxy:
+  active: true
+
+select:
+  - platform: template
+    name: "BLE Scan Profile"
+    id: sel_ble_scan_profile
+    optimistic: true
+    restore_value: true
+    initial_option: "Medium"
+    options:
+      - "Low"
+      - "Medium"
+      - "High"
+    set_action:
+      - lambda: |-
+          id(ble_tracker).stop_scan();
+          auto opt = id(sel_ble_scan_profile).current_option();
+          if (opt == "Low") {
+            id(ble_tracker).set_scan_interval(320);
+            id(ble_tracker).set_scan_window(30);
+          } else if (opt == "Medium") {
+            id(ble_tracker).set_scan_interval(320);
+            id(ble_tracker).set_scan_window(90);
+          } else {
+            id(ble_tracker).set_scan_interval(320);
+            id(ble_tracker).set_scan_window(160);
+          }
+          id(ble_tracker).start_scan();
